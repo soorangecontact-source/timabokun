@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bóka markþjálfunarsamtal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a2e;
+    --ink-light: #4a4a6a;
+    --ink-faint: #9898b8;
+    --accent: #5C4EE5;
+    --accent-soft: #EAE8FC;
+    --accent-hover: #4338CA;
+    --bg: #FAF9F7;
+    --surface: #FFFFFF;
+    --border: #E8E6F0;
+    --success-bg: #EDFAF4;
+    --success-border: #6DCCA4;
+    --success-text: #0A5C3A;
+    --error-bg: #FEF0EE;
+    --error-border: #F0A090;
+    --error-text: #7A2010;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1rem 5rem;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--ink-light);
+    line-height: 1.7;
+    max-width: 480px;
+    font-weight: 300;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-top: 1.25rem;
+  }
+
+  /* Calendar */
+  .cal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cal-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-light);
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-col {
+    padding: 1rem 0.5rem;
+    border-right: 1px solid var(--border);
+  }
+  .day-col:last-child { border-right: none; }
+
+  .day-head {
+    text-align: center;
+    margin-bottom: 0.75rem;
+  }
+  .day-name {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .day-date {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-top: 2px;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .slot {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    padding: 7px 4px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-light);
+    cursor: pointer;
+    margin-bottom: 5px;
+    transition: all 0.15s;
+  }
+  .slot:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .slot.selected { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 500; }
+  .slot.booked { background: var(--bg); color: var(--ink-faint); cursor: default; text-decoration: line-through; }
+  .slot.booked:hover { border-color: var(--border); color: var(--ink-faint); background: var(--bg); }
+
+  .day-empty {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-faint);
+    padding: 8px 0;
+  }
+
+  /* Confirm */
+  .confirm-area {
+    padding: 1.5rem;
+  }
+
+  .confirm-inner {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+
+  .confirm-inner h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .confirm-inner .slot-label {
+    font-size: 13px;
+    color: var(--ink-light);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .slot-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .form-row { margin-bottom: 12px; }
+  .form-row label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 5px;
+  }
+  .form-row input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  .form-row input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-book {
+    width: 100%;
+    padding: 12px 20px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.15s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-book:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-book:active { transform: translateY(0); }
+  .btn-book:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+  /* Success */
+  .success-box {
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+    text-align: center;
+    animation: fadeUp 0.4s ease both;
+  }
+  .success-icon { font-size: 36px; margin-bottom: 12px; }
+  .success-box h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--success-text);
+    margin-bottom: 6px;
+  }
+  .success-box p { font-size: 14px; color: var(--success-text); line-height: 1.6; opacity: 0.85; }
+  .gcal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s;
+  }
+  .gcal-btn:hover { background: var(--accent-hover); }
+
+  .error-box {
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--error-text);
+    margin-top: 10px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 520px) {
+    .day-col { padding: 0.75rem 0.25rem; }
+    .day-date { font-size: 15px; }
+    .slot { font-size: 11px; padding: 6px 2px; }
+    .confirm-area { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Markþjálfun</div>
+    <h1>Bókum <em>samtal</em><br>saman.</h1>
+    <p>30 mínútna kynningarsamtal — ókeypis og án skuldbindingar. Veldu tíma sem hentar þér best.</p>
+    <div class="pill">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      30 mínútur · Netfundur
+    </div>
+  </div>
+
+  <div class="cal-card">
+    <div class="cal-header">
+      <span class="cal-title" id="week-label"></span>
+      <div class="week-nav">
+        <button class="nav-btn" id="prev-btn" onclick="changeWeek(-1)" disabled aria-label="Fyrri vika">&#8592;</button>
+        <button class="nav-btn" id="next-btn" onclick="changeWeek(1)" aria-label="Næsta vika">&#8594;</button>
+      </div>
+    </div>
+
+    <div class="days-grid" id="days-grid"></div>
+
+    <div class="confirm-area" id="confirm-area"></div>
+  </div>
+
+</div>
+
+<script>
+const FORMSPREE_URL = 'https://formspree.io/f/mrejddyz';
+
+const DAYS_IS = ['Mán','Þri','Mið','Fim','Fös'];
+const DAYS_FULL = ['Mánudagur','Þriðjudagur','Miðvikudagur','Fimmtudagur','Föstudagur'];
+const MONTHS_IS = ['jan','feb','mar','apr','maí','jún','júl','ágú','sep','okt','nóv','des'];
+const MONTHS_FULL = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+
+// ── Breyttu þessum tímum eftir þínum vinnudegi ──
+const AVAILABLE_SLOTS = {
+  0: ['09:00','10:00','11:00','14:00','15:00','16:00'],
+  1: ['09:00','10:00','13:00','14:00'],
+  2: ['10:00','11:00','14:00','15:00','16:00'],
+  3: ['09:00','10:00','11:00','13:00','14:00'],
+  4: ['09:00','10:00','11:00'],
+};
+
+const BOOKED = {};
+let weekOffset = 0;
+let selectedSlot = null;
+
+function getMonday(d) {
+  const date = new Date(d); date.setHours(0,0,0,0);
+  const day = date.getDay();
+  date.setDate(date.getDate() + (day === 0 ? -6 : 1 - day));
+  return date;
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  selectedSlot = null;
+  document.getElementById('confirm-area').innerHTML = '';
+  render();
+}
+
+function selectSlot(dateStr, time, label) {
+  selectedSlot = { dateStr, time, label };
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+  const el = document.querySelector('[data-key="' + dateStr + '_' + time + '"]');
+  if (el) el.classList.add('selected');
+  showConfirm(label);
+}
+
+function showConfirm(label) {
+  document.getElementById('confirm-area').innerHTML = `
+    <div class="confirm-inner">
+      <h3>Staðfesta tíma</h3>
+      <div class="slot-label"><span class="slot-dot"></span>${label}</div>
+      <div class="form-row">
+        <label>Nafn</label>
+        <input type="text" id="inp-name" placeholder="Nafn þitt" autocomplete="name" />
+      </div>
+      <div class="form-row">
+        <label>Netfang</label>
+        <input type="email" id="inp-email" placeholder="netfang@example.is" autocomplete="email" />
+      </div>
+      <button class="btn-book" id="confirm-btn" onclick="confirmBooking()">
+        Bóka tíma
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  `;
+}
+
+async function confirmBooking() {
+  const name = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  if (!name || !email) { alert('Vinsamlegast fylltu inn nafn og netfang.'); return; }
+  if (!selectedSlot) return;
+
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Sendi...';
+
+  try {
+    const res = await fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        nafn: name,
+        netfang: email,
+        timi: selectedSlot.label,
+        _subject: 'Ný markþjálfunarbókun – ' + name
+      })
+    });
+    if (!res.ok) throw new Error('Villa');
+
+    BOOKED[selectedSlot.dateStr + '_' + selectedSlot.time] = true;
+
+    const [yr, mo, dy] = selectedSlot.dateStr.split('-').map(Number);
+    const [hr, mn] = selectedSlot.time.split(':').map(Number);
+    const s = new Date(yr, mo-1, dy, hr, mn);
+    const e = new Date(s.getTime() + 30*60000);
+    const fmt = d => d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+    const gcal = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text=' + encodeURIComponent('Markþjálfunarsamtal – ' + name)
+      + '&dates=' + fmt(s) + '/' + fmt(e)
+      + '&details=' + encodeURIComponent('30 mín. markþjálfunarsamtal.\nGestur: ' + name + ' (' + email + ')')
+      + '&location=' + encodeURIComponent('Netfundur / Google Meet');
+
+    document.getElementById('confirm-area').innerHTML = `
+      <div class="success-box">
+        <div class="success-icon">✓</div>
+        <h3>Tími bókaður!</h3>
+        <p>Við hlökkum til að hitta þig, ${name}.<br>Staðfesting verður send á <strong>${email}</strong>.</p>
+        <a class="gcal-btn" href="${gcal}" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Bæta við Google Calendar
+        </a>
+      </div>
+    `;
+    selectedSlot = null;
+    render();
+  } catch(e) {
+    const area = document.getElementById('confirm-area');
+    const existing = area.querySelector('.error-box');
+    if (existing) existing.remove();
+    area.insertAdjacentHTML('beforeend', '<div class="error-box">Eitthvað fór úrskeiðis. Vinsamlegast reyndu aftur.</div>');
+    btn.disabled = false;
+    btn.innerHTML = 'Reyna aftur <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+  }
+}
+
+function render() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const monday = getMonday(today);
+  monday.setDate(monday.getDate() + weekOffset * 7);
+  const friday = new Date(monday); friday.setDate(friday.getDate() + 4);
+
+  document.getElementById('week-label').textContent =
+    monday.getDate() + '. ' + MONTHS_IS[monday.getMonth()] +
+    ' – ' + friday.getDate() + '. ' + MONTHS_IS[friday.getMonth()] + ' ' + friday.getFullYear();
+
+  document.getElementById('prev-btn').disabled = weekOffset <= 0;
+  document.getElementById('next-btn').disabled = weekOffset >= 3;
+
+  const grid = document.getElementById('days-grid');
+  grid.innerHTML = '';
+
+  for (let d = 0; d < 5; d++) {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + d);
+    const dateStr = date.toISOString().split('T')[0];
+    const isPast = date < today;
+
+    const col = document.createElement('div');
+    col.className = 'day-col';
+    col.innerHTML = `<div class="day-head"><div class="day-name">${DAYS_IS[d]}</div><div class="day-date">${date.getDate()}</div></div>`;
+
+    const slots = AVAILABLE_SLOTS[d] || [];
+    if (isPast || slots.length === 0) {
+      const e = document.createElement('div');
+      e.className = 'day-empty';
+      e.textContent = '—';
+      col.appendChild(e);
+    } else {
+      slots.forEach(time => {
+        const key = dateStr + '_' + time;
+        const btn = document.createElement('button');
+        btn.className = 'slot';
+        btn.dataset.key = key;
+        btn.textContent = time;
+        if (BOOKED[key]) {
+          btn.classList.add('booked');
+        } else {
+          const label = DAYS_FULL[d] + 'inn ' + date.getDate() + '. ' + MONTHS_FULL[date.getMonth()] + ' kl. ' + time;
+          btn.onclick = () => selectSlot(dateStr, time, label);
+        }
+        col.appendChild(btn);
+      });
+    }
+    grid.appendChild(col);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
